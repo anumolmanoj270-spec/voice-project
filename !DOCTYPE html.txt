@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Jarvis Voice Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>🤖 Jarvis Voice Assistant</h1>
+        <p id="status">Click the button and speak</p>
+        <button onclick="startListening()">🎤 Start Listening</button>
+        <div id="output"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+const statusText = document.getElementById("status");
+const output = document.getElementById("output");
+
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+const recognition = new SpeechRecognition();
+recognition.lang = "en-US";
+
+function speak(text) {
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-US";
+    window.speechSynthesis.speak(speech);
+}
+
+function startListening() {
+    statusText.textContent = "Listening...";
+    recognition.start();
+}
+
+recognition.onresult = function (event) {
+    const query = event.results[0][0].transcript.toLowerCase();
+    output.innerHTML = `<b>You said:</b> ${query}`;
+    handleCommand(query);
+};
+
+function handleCommand(query) {
+
+    if (query.includes("hello") || query.includes("hi")) {
+        speak("Hello! How can I help you?");
+    }
+
+    else if (query.includes("time")) {
+        const time = new Date().toLocaleTimeString();
+        speak("The time is " + time);
+    }
+
+    else if (query.includes("open youtube")) {
+        speak("Opening YouTube");
+        window.open("https://www.youtube.com", "_blank");
+    }
+
+    else if (query.includes("open google")) {
+        speak("Opening Google");
+        window.open("https://www.google.com", "_blank");
+    }
+
+    else if (query.includes("wikipedia")) {
+        const topic = query.replace("wikipedia", "").trim();
+        speak("Searching Wikipedia for " + topic);
+        window.open(`https://en.wikipedia.org/wiki/${topic}`, "_blank");
+    }
+
+    else if (query.includes("where is")) {
+        const place = query.replace("where is", "").trim();
+        speak("Locating " + place);
+        window.open(`https://www.google.com/maps/place/${place}`, "_blank");
+    }
+
+    else if (query.includes("joke")) {
+        speak("Why do programmers hate nature? It has too many bugs.");
+    }
+
+    else if (query.includes("who are you")) {
+        speak("I am Jarvis, your virtual assistant.");
+    }
+
+    else if (query.includes("exit") || query.includes("stop")) {
+        speak("Goodbye!");
+    }
+
+    else {
+        speak("Sorry, I didn't understand that.");
+    }
+}
+
+
+body {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    font-family: Arial, sans-serif;
+    color: white;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    text-align: center;
+    background: rgba(0,0,0,0.4);
+    padding: 30px;
+    border-radius: 15px;
+    width: 350px;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 16px;
+    background: #00c6ff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0072ff;
+}
+
+#output {
+    margin-top: 20px;
+    font-size: 14px;
+}
